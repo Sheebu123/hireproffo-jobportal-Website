@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>My Profile</h2>
+    <p>Update your personal details and profile resume.</p>
+</section>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" style="max-width: 760px;">
+    {% csrf_token %}
+    <div class="form-grid">
+        <div class="field">
+            <label for="first_name">First Name</label>
+            <input id="first_name" name="first_name" type="text" value="{{ user.first_name }}" required>
+        </div>
+        <div class="field">
+            <label for="last_name">Last Name</label>
+            <input id="last_name" name="last_name" type="text" value="{{ user.last_name }}">
+        </div>
+    </div>
+    <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="text" value="{{ user.profile.phone }}">
+    </div>
+    <div class="field">
+        <label for="bio">Bio</label>
+        <textarea id="bio" name="bio" rows="4" placeholder="Short summary...">{{ user.profile.bio }}</textarea>
+    </div>
+    <div class="field">
+        <label for="resume">Profile Resume (PDF)</label>
+        <input id="resume" name="resume" type="file" accept="application/pdf,.pdf">
+        {% if user.profile.resume %}
+            <p><strong>Current:</strong> <a href="{{ user.profile.resume.url }}" target="_blank" rel="noopener">View Resume</a></p>
+        {% endif %}
+    </div>
+    <button class="btn" type="submit">Save Profile</button>
+</form>
+{% endblock %}

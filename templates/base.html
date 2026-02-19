@@ -267,8 +267,9 @@
                         <a href="/application/recruiter/">Recruiter Portal</a>
                         <a href="/application/recruiter/applications/">Applications Received</a>
                     {% endif %}
+                    <a href="/users/profile/">Profile</a>
                     <span class="profile-name">{{ user.first_name|default:user.username }}</span>
-                    <a href="/users/logout/" title="Profile and logout">
+                    <a href="/users/profile/" title="Profile">
                         <span class="profile-chip">
                             {% if user.first_name %}
                                 {{ user.first_name|slice:":1"|upper }}
@@ -277,6 +278,7 @@
                             {% endif %}
                         </span>
                     </a>
+                    <a href="/users/logout/">Logout</a>
                 {% else %}
                     <a href="/users/register/">Register</a>
                     <a href="/users/login/">Login</a>
@@ -317,6 +319,7 @@
                             <a href="/application/recruiter/">Recruiter Portal</a>
                             <a href="/application/recruiter/applications/">Applications Received</a>
                         {% endif %}
+                        <a href="/users/profile/">Profile</a>
                         <a href="/users/logout/">Logout</a>
                     {% else %}
                         <a href="/users/register/">Register</a>

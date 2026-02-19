@@ -38,6 +38,14 @@
             <div style="padding: 8px 0; border-bottom: 1px solid var(--line);">
                 <strong>{{ job.title }}</strong>
                 <p>{{ job.location }} | {{ job.experience }}</p>
+                <p><strong>Status:</strong> {% if job.is_active %}Active{% else %}Inactive{% endif %}</p>
+                <a class="btn alt" href="/application/recruiter/job/{{ job.id }}/edit/">Edit</a>
+                <form method="post" action="/application/recruiter/job/{{ job.id }}/toggle/" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn alt" type="submit">
+                        {% if job.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+                </form>
             </div>
         {% empty %}
             <p>No jobs posted yet.</p>

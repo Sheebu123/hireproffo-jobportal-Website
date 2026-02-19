@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from .forms import ApplicationForm
 from .models import Application, Job
 
 
@@ -43,37 +44,28 @@ def apply(request, id):
     job = get_object_or_404(Job, id=id, is_active=True)
 
     if request.method == "POST":
-        full_name = request.POST.get("full_name", "").strip()
-        phone = request.POST.get("phone", "").strip()
-        portfolio = request.POST.get("portfolio", "").strip()
-        cover_letter = request.POST.get("cover_letter", "").strip()
-        resume = request.FILES.get("resume")
+        form = ApplicationForm(request.POST, request.FILES)
+        if form.is_valid():
+            if Application.objects.filter(user=request.user, job=job).exists():
+                messages.error(request, "You have already applied for this job.")
+            else:
+                Application.objects.create(
+                    user=request.user,
+                    job=job,
+                    full_name=form.cleaned_data["full_name"],
+                    phone=form.cleaned_data["phone"],
+                    portfolio=form.cleaned_data.get("portfolio", ""),
+                    cover_letter=form.cleaned_data.get("cover_letter", ""),
+                    resume=form.cleaned_data["resume"],
+                )
+                messages.success(request, "Application submitted successfully.")
+                return redirect("applications:my_applications")
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = ApplicationForm()
 
-        if not full_name or not phone:
-            messages.error(request, "Full name and phone are required.")
-            return render(request, "applications/apply.html", {"job": job})
-
-        if not resume:
-            messages.error(request, "Resume PDF is required.")
-            return render(request, "applications/apply.html", {"job": job})
-
-        if not resume.name.lower().endswith(".pdf"):
-            messages.error(request, "Only PDF resume is allowed.")
-            return render(request, "applications/apply.html", {"job": job})
-
-        Application.objects.create(
-            user=request.user,
-            job=job,
-            full_name=full_name,
-            phone=phone,
-            portfolio=portfolio,
-            cover_letter=cover_letter,
-            resume=resume,
-        )
-        messages.success(request, "Application submitted successfully.")
-        return redirect("applications:my_applications")
-
-    return render(request, "applications/apply.html", {"job": job})
+    return render(request, "applications/apply.html", {"job": job, "form": form})
 
 
 @login_required(login_url="/users/login/")
@@ -152,9 +144,71 @@ def recruiter_applications(request):
         return render(request, "applications/access_denied.html", status=403)
 
     applications = Application.objects.select_related("user", "job").filter(job__recruiter=request.user)
+    status = request.GET.get("status", "").strip()
+    job_id = request.GET.get("job", "").strip()
+    date_from = request.GET.get("date_from", "").strip()
+    date_to = request.GET.get("date_to", "").strip()
+
+    if status:
+        applications = applications.filter(status=status)
+    if job_id.isdigit():
+        applications = applications.filter(job_id=int(job_id))
+    if date_from:
+        applications = applications.filter(created_at__date__gte=date_from)
+    if date_to:
+        applications = applications.filter(created_at__date__lte=date_to)
+
+    recruiter_jobs = Job.objects.filter(recruiter=request.user).order_by("title")
     return render(
         request,
         "applications/recruiter_applications.html",
-        {"applications": applications, "status_choices": Application.STATUS_CHOICES},
+        {
+            "applications": applications,
+            "status_choices": Application.STATUS_CHOICES,
+            "jobs": recruiter_jobs,
+            "selected_status": status,
+            "selected_job": job_id,
+            "selected_date_from": date_from,
+            "selected_date_to": date_to,
+        },
     )
+
+
+@login_required(login_url="/users/login/")
+def recruiter_job_edit(request, job_id):
+    if not is_recruiter(request.user):
+        return render(request, "applications/access_denied.html", status=403)
+
+    job = get_object_or_404(Job, id=job_id, recruiter=request.user)
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        location = request.POST.get("location", "").strip()
+        experience = request.POST.get("experience", "").strip()
+        description = request.POST.get("description", "").strip()
+
+        if not title or not location or not experience:
+            messages.error(request, "Title, location, and experience are required.")
+        else:
+            job.title = title
+            job.location = location
+            job.experience = experience
+            job.description = description
+            job.save()
+            messages.success(request, "Job updated successfully.")
+            return redirect("applications:recruiter_dashboard")
+
+    return render(request, "applications/recruiter_job_edit.html", {"job": job})
+
+
+@login_required(login_url="/users/login/")
+def recruiter_job_toggle(request, job_id):
+    if not is_recruiter(request.user):
+        return render(request, "applications/access_denied.html", status=403)
+
+    job = get_object_or_404(Job, id=job_id, recruiter=request.user)
+    if request.method == "POST":
+        job.is_active = not job.is_active
+        job.save(update_fields=["is_active"])
+        messages.success(request, "Job status updated.")
+    return redirect("applications:recruiter_dashboard")
 

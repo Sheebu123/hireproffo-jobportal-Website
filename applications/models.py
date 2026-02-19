@@ -56,6 +56,9 @@ class Application(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "job"], name="unique_user_job_application")
+        ]
 
     def __str__(self):
         return f"{self.user.username} - {self.job.title}"

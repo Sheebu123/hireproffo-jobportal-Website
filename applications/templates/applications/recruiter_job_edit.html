@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Edit Job | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>Edit Job</h2>
+    <p>Update job details for candidates.</p>
+</section>
+{% endblock %}
+{% block content %}
+<form method="post" style="max-width: 760px;">
+    {% csrf_token %}
+    <div class="field">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" value="{{ job.title }}" required>
+    </div>
+    <div class="field">
+        <label for="location">Location</label>
+        <input id="location" name="location" type="text" value="{{ job.location }}" required>
+    </div>
+    <div class="field">
+        <label for="experience">Experience</label>
+        <input id="experience" name="experience" type="text" value="{{ job.experience }}" required>
+    </div>
+    <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4">{{ job.description }}</textarea>
+    </div>
+    <button class="btn" type="submit">Save Changes</button>
+    <a class="btn alt" href="/application/recruiter/">Cancel</a>
+</form>
+{% endblock %}

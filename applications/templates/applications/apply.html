@@ -12,24 +12,29 @@
     <div class="form-grid">
         <div class="field">
             <label for="full_name">Full Name</label>
-            <input id="full_name" name="full_name" type="text" placeholder="Your full name">
+            <input id="full_name" name="full_name" type="text" placeholder="Your full name" value="{{ form.full_name.value|default:'' }}">
+            {% for error in form.full_name.errors %}<p style="color:#b91c1c;">{{ error }}</p>{% endfor %}
         </div>
         <div class="field">
             <label for="phone">Phone</label>
-            <input id="phone" name="phone" type="tel" placeholder="+91 555 000 0000">
+            <input id="phone" name="phone" type="tel" placeholder="+91 555 000 0000" value="{{ form.phone.value|default:'' }}">
+            {% for error in form.phone.errors %}<p style="color:#b91c1c;">{{ error }}</p>{% endfor %}
         </div>
     </div>
     <div class="field">
         <label for="portfolio">Portfolio / LinkedIn URL</label>
-        <input id="portfolio" name="portfolio" type="url" placeholder="https://">
+        <input id="portfolio" name="portfolio" type="url" placeholder="https://" value="{{ form.portfolio.value|default:'' }}">
+        {% for error in form.portfolio.errors %}<p style="color:#b91c1c;">{{ error }}</p>{% endfor %}
     </div>
     <div class="field">
         <label for="resume">Upload Resume (PDF)</label>
         <input id="resume" name="resume" type="file" accept="application/pdf,.pdf">
+        {% for error in form.resume.errors %}<p style="color:#b91c1c;">{{ error }}</p>{% endfor %}
     </div>
     <div class="field">
         <label for="cover_letter">Cover Letter</label>
-        <textarea id="cover_letter" name="cover_letter" rows="6" placeholder="Write a short cover note..."></textarea>
+        <textarea id="cover_letter" name="cover_letter" rows="6" placeholder="Write a short cover note...">{{ form.cover_letter.value|default:'' }}</textarea>
+        {% for error in form.cover_letter.errors %}<p style="color:#b91c1c;">{{ error }}</p>{% endfor %}
     </div>
     <button class="btn" type="submit">Submit Application</button>
 </form>

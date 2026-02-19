@@ -7,6 +7,41 @@
 </section>
 {% endblock %}
 {% block content %}
+<section class="card" style="margin-bottom: 12px;">
+    <form method="get" class="form-grid">
+        <div class="field">
+            <label for="status">Filter by Status</label>
+            <select id="status" name="status">
+                <option value="">All</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="job">Filter by Job</label>
+            <select id="job" name="job">
+                <option value="">All</option>
+                {% for job in jobs %}
+                    <option value="{{ job.id }}" {% if selected_job == job.id|stringformat:"s" %}selected{% endif %}>{{ job.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="date_from">From Date</label>
+            <input id="date_from" name="date_from" type="date" value="{{ selected_date_from }}">
+        </div>
+        <div class="field">
+            <label for="date_to">To Date</label>
+            <input id="date_to" name="date_to" type="date" value="{{ selected_date_to }}">
+        </div>
+        <div class="field">
+            <button class="btn" type="submit">Apply Filters</button>
+            <a class="btn alt" href="/application/recruiter/applications/">Reset</a>
+        </div>
+    </form>
+</section>
+
 <section class="grid">
     {% for application in applications %}
         <article class="card">

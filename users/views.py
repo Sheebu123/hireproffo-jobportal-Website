@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 from users.models import UserProfile
@@ -60,4 +61,37 @@ def logout_view(request):
         messages.success(request, "You have been logged out.")
         return redirect("core:home")
     return render(request, "users/logout.html")
+
+
+@login_required(login_url="/users/login/")
+def profile_view(request):
+    profile = request.user.profile
+
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        bio = request.POST.get("bio", "").strip()
+        resume = request.FILES.get("resume")
+
+        if not first_name:
+            messages.error(request, "First name is required.")
+            return render(request, "users/profile.html")
+
+        request.user.first_name = first_name
+        request.user.last_name = last_name
+        request.user.save(update_fields=["first_name", "last_name"])
+
+        profile.phone = phone
+        profile.bio = bio
+        if resume:
+            if not resume.name.lower().endswith(".pdf"):
+                messages.error(request, "Profile resume must be a PDF.")
+                return render(request, "users/profile.html")
+            profile.resume = resume
+        profile.save()
+        messages.success(request, "Profile updated successfully.")
+        return redirect("users:profile")
+
+    return render(request, "users/profile.html")
 
