@@ -1,0 +1,33 @@
+{% extends "base.html" %} 
+{% block title %}Jobs | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>Jobs Directory</h2>
+    <p>Choose a role and apply directly.</p>
+</section>
+{% endblock %}
+{% block content %}
+<section class="grid cards-2">
+    {% for job in jobs %}
+        <article class="card">
+            <h3>{{ job.title }}</h3>
+            <p>{{ job.location }} | {{ job.experience }}</p>
+            {% if job.description %}
+                <p>{{ job.description }}</p>
+            {% endif %}
+            {% if user.is_authenticated and not is_recruiter %}
+                <a class="btn" href="/application/apply/{{ job.id }}">Apply Now</a>
+            {% elif is_recruiter %}
+                <p><strong>Recruiter view:</strong> Candidates can apply for this role.</p>
+            {% else %}
+                <a class="btn" href="/users/login/">Login to Apply</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <article class="card">
+            <h3>No jobs yet</h3>
+            <p>New jobs will appear here soon.</p>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

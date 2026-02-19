@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>Recruiter Dashboard</h2>
+    <p>Create and manage your job postings.</p>
+</section>
+{% endblock %}
+{% block content %}
+<section class="grid cards-2">
+    <article class="card">
+        <h3>Post New Job</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" placeholder="Backend Engineer">
+            </div>
+            <div class="field">
+                <label for="location">Location</label>
+                <input id="location" name="location" type="text" placeholder="Remote">
+            </div>
+            <div class="field">
+                <label for="experience">Experience</label>
+                <input id="experience" name="experience" type="text" placeholder="2-4 years">
+            </div>
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Role details"></textarea>
+            </div>
+            <button class="btn" type="submit">Post Job</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <h3>Your Jobs</h3>
+        {% for job in jobs %}
+            <div style="padding: 8px 0; border-bottom: 1px solid var(--line);">
+                <strong>{{ job.title }}</strong>
+                <p>{{ job.location }} | {{ job.experience }}</p>
+            </div>
+        {% empty %}
+            <p>No jobs posted yet.</p>
+        {% endfor %}
+        <a class="btn" style="margin-top:10px;" href="/application/recruiter/applications/">View Applications Received</a>
+    </article>
+</section>
+{% endblock %}

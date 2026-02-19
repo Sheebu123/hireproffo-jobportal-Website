@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Applications Received | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>Applications Received</h2>
+    <p>Review candidate applications, update status, and add remarks.</p>
+</section>
+{% endblock %}
+{% block content %}
+<section class="grid">
+    {% for application in applications %}
+        <article class="card">
+            <h3>{{ application.full_name }} - {{ application.job.title }}</h3>
+            <p><strong>Current:</strong> {{ application.get_status_display }}</p>
+            <p><strong>Email:</strong> {{ application.user.email|default:application.user.username }}</p>
+            {% if application.resume %}
+                <p><strong>Resume:</strong> <a href="{{ application.resume.url }}" target="_blank" rel="noopener">View PDF</a></p>
+            {% endif %}
+            <form method="post" action="/application/recruiter/application/{{ application.id }}/status/">
+                {% csrf_token %}
+                <div class="field">
+                    <label>Status</label>
+                    <select name="status">
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Remark</label>
+                    <textarea name="remark" rows="3" placeholder="Add recruiter/admin remark...">{{ application.remark }}</textarea>
+                </div>
+                <button class="btn" type="submit">Update Status & Remark</button>
+            </form>
+        </article>
+    {% empty %}
+        <article class="card">
+            <p>No applications yet.</p>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

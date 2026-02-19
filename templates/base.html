@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HireProffo{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #eef2f7;
+            --surface: #f7f4ee;
+            --surface-soft: #f1ebe2;
+            --text: #1f2937;
+            --muted: #5f6b7a;
+            --line: #d8dce4;
+            --brand: #2f6fb2;
+            --brand-strong: #255d96;
+            --success: #166534;
+            --danger: #991b1b;
+            --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #111827;
+            --surface-soft: #1f2937;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --line: #374151;
+            --brand: #60a5fa;
+            --brand-strong: #3b82f6;
+            --success: #4ade80;
+            --danger: #f87171;
+            --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            background: linear-gradient(160deg, var(--bg) 0%, #e6ecf5 100%);
+            font-family: "Segoe UI", "Aptos", sans-serif;
+            line-height: 1.5;
+        }
+
+        .site-wrap {
+            width: 100%;
+            margin: 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px clamp(14px, 4vw, 36px);
+            border: 1px solid var(--line);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .brand span { color: var(--brand); }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav a, .theme-toggle {
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            color: var(--text);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .nav a:hover, .theme-toggle:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+
+        .profile-name {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-left: 4px;
+        }
+
+        .profile-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: var(--brand);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .main-card {
+            margin-top: 0;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            background: var(--surface);
+            padding: 20px clamp(14px, 4vw, 36px);
+            min-height: calc(100vh - 170px);
+            box-shadow: var(--shadow);
+        }
+
+        .page-banner {
+            border-left: 4px solid var(--brand);
+            background: var(--surface-soft);
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .page-banner h2 { margin: 0 0 4px; font-size: 1.15rem; }
+        .page-banner p { margin: 0; color: var(--muted); }
+
+        h1, h2, h3 { margin: 0 0 8px; }
+        p { margin: 0 0 10px; color: var(--muted); }
+
+        .btn {
+            display: inline-block;
+            border: 1px solid var(--brand);
+            background: var(--brand);
+            color: #fff;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: var(--brand-strong); border-color: var(--brand-strong); }
+
+        .btn.alt {
+            background: transparent;
+            color: var(--brand);
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .cards-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .cards-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px;
+            background: var(--surface-soft);
+        }
+
+        .field { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.92rem; font-weight: 600; }
+
+        input, textarea, select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .alert-wrap { display: grid; gap: 8px; margin-bottom: 12px; }
+        .alert {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            background: var(--surface-soft);
+            font-size: 0.93rem;
+        }
+
+        .alert.success {
+            border-color: #86efac;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .alert.error {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .alert.warning {
+            border-color: #fcd34d;
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .alert.info {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .site-footer {
+            margin-top: 0;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            background: var(--surface);
+            padding: 16px clamp(14px, 4vw, 36px);
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 1.2fr 1fr 1fr;
+        }
+
+        .footer-brand { font-weight: 700; margin-bottom: 4px; }
+        .footer-links { display: grid; gap: 6px; }
+        .footer-links a { color: var(--muted); text-decoration: none; }
+        .footer-links a:hover { color: var(--brand); }
+
+        @media (max-width: 800px) {
+            .topbar { flex-direction: column; align-items: flex-start; }
+            .form-grid { grid-template-columns: 1fr; }
+            .site-footer { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="site-wrap">
+        <header class="topbar">
+            <a class="brand" href="/">Hire<span>Proffo</span></a>
+            <nav class="nav">
+                {% if not is_recruiter %}
+                    <a href="/">Home</a>
+                {% endif %}
+                <a href="/jobs/">Jobs</a>
+                {% if user.is_authenticated %}
+                    {% if not is_recruiter %}
+                        <a href="/application/my-applications/">My Applications</a>
+                    {% endif %}
+                    {% if is_recruiter %}
+                        <a href="/application/recruiter/">Recruiter Portal</a>
+                        <a href="/application/recruiter/applications/">Applications Received</a>
+                    {% endif %}
+                    <span class="profile-name">{{ user.first_name|default:user.username }}</span>
+                    <a href="/users/logout/" title="Profile and logout">
+                        <span class="profile-chip">
+                            {% if user.first_name %}
+                                {{ user.first_name|slice:":1"|upper }}
+                            {% else %}
+                                {{ user.username|slice:":1"|upper }}
+                            {% endif %}
+                        </span>
+                    </a>
+                {% else %}
+                    <a href="/users/register/">Register</a>
+                    <a href="/users/login/">Login</a>
+                {% endif %}
+                <button id="themeToggle" class="theme-toggle" type="button">Dark</button>
+            </nav>
+        </header>
+
+        <main class="main-card">
+            {% if messages %}
+                <section class="alert-wrap">
+                    {% for message in messages %}
+                        <div class="alert {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+            {% block page_banner %}{% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <section>
+                <div class="footer-brand">HireProffo</div>
+                <p>Simple job portal project for learning and portfolio.</p>
+            </section>
+            <section>
+                <h3>Quick Links</h3>
+                <div class="footer-links">
+                    {% if not is_recruiter %}
+                        <a href="/">Home</a>
+                    {% endif %}
+                    <a href="/jobs/">Jobs</a>
+                    {% if user.is_authenticated %}
+                        {% if not is_recruiter %}
+                            <a href="/application/my-applications/">My Applications</a>
+                        {% endif %}
+                        {% if is_recruiter %}
+                            <a href="/application/recruiter/">Recruiter Portal</a>
+                            <a href="/application/recruiter/applications/">Applications Received</a>
+                        {% endif %}
+                        <a href="/users/logout/">Logout</a>
+                    {% else %}
+                        <a href="/users/register/">Register</a>
+                        <a href="/users/login/">Login</a>
+                    {% endif %}
+                </div>
+            </section>
+            <section>
+                <h3>Contact</h3>
+                <div class="footer-links">
+                    <a href="#">support@hireproffo.dev</a>
+                    <a href="#">+91 7683017986</a>
+                    <a href="#">Delhi, India</a>
+                </div>
+            </section>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggleBtn = document.getElementById("themeToggle");
+            var savedTheme = localStorage.getItem("theme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var currentTheme = savedTheme || (prefersDark ? "dark" : "light");
+
+            function applyTheme(theme) {
+                root.setAttribute("data-theme", theme);
+                toggleBtn.textContent = theme === "dark" ? "Light" : "Dark";
+            }
+
+            applyTheme(currentTheme);
+
+            toggleBtn.addEventListener("click", function () {
+                currentTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                localStorage.setItem("theme", currentTheme);
+                applyTheme(currentTheme);
+            });
+        })();
+    </script>
+</body>
+</html>

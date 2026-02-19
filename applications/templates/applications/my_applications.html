@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My Applications | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>My Applications</h2>
+    <p>Track your submitted applications and current status.</p>
+</section>
+{% endblock %}
+{% block content %}
+<section class="grid">
+    {% for application in applications %}
+        <article class="card">
+            <h3>{{ application.job.title }}</h3>
+            <p><strong>Status:</strong> {{ application.get_status_display }}</p>
+            <p><strong>Applied On:</strong> {{ application.created_at|date:"M d, Y" }}</p>
+            {% if application.resume %}
+                <p><strong>Resume:</strong> <a href="{{ application.resume.url }}" target="_blank" rel="noopener">View PDF</a></p>
+            {% endif %}
+            {% if application.remark %}
+                <p><strong>Remark:</strong> {{ application.remark }}</p>
+            {% endif %}
+            {% if application.cover_letter %}
+                <p><strong>Cover Letter:</strong> {{ application.cover_letter|truncatechars:120 }}</p>
+            {% endif %}
+        </article>
+    {% empty %}
+        <article class="card">
+            <h3>No applications yet</h3>
+            <p>You have not applied to any jobs. Start with the jobs page.</p>
+            <a class="btn" href="/jobs/">Browse Jobs</a>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

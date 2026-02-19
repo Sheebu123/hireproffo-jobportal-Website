@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Home | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    {% if user.is_authenticated %}
+        <h2>Welcome back, {{ user.first_name|default:user.username }}</h2>
+        <p>Check current openings and continue your applications.</p>
+    {% else %}
+        <h2>Find jobs with less friction</h2>
+        <p>Register once, apply quickly, and track your progress in one place.</p>
+    {% endif %}
+</section>
+{% endblock %}
+{% block content %}
+<section>
+    {% if user.is_authenticated %}
+        <h1>Ready to apply?</h1>
+        <p>Browse available roles and submit focused applications.</p>
+        <a class="btn" href="/jobs/">View Jobs</a>
+    {% else %}
+        <h1>Start your job search</h1>
+        <p>Create an account to apply and keep your profile saved.</p>
+        <a class="btn" href="/users/register/">Create Account</a>
+        <a class="btn alt" href="/users/login/">Login</a>
+    {% endif %}
+</section>
+
+<section style="margin-top: 18px;" class="grid cards-3">
+    <article class="card">
+        <h3>250+ Open Roles</h3>
+        <p>Fresh listings across backend, frontend, and data.</p>
+    </article>
+    <article class="card">
+        <h3>Quick Apply</h3>
+        <p>Simple application forms with profile details.</p>
+    </article>
+    <article class="card">
+        <h3>Status Tracking</h3>
+        <p>Monitor progress after each application.</p>
+    </article>
+</section>
+
+<section style="margin-top: 18px;">
+    <h2>Top Hiring Companies</h2>
+    <div class="grid cards-2">
+        <article class="card">
+            <h3>TechNova</h3>
+            <p>Backend, QA, DevOps</p>
+        </article>
+        <article class="card">
+            <h3>ByteCraft Labs</h3>
+            <p>Django, Frontend, Product</p>
+        </article>
+        <article class="card">
+            <h3>CloudScale</h3>
+            <p>Data, Python, SRE</p>
+        </article>
+        <article class="card">
+            <h3>FinEdge Systems</h3>
+            <p>Full Stack, Analytics, Internships</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

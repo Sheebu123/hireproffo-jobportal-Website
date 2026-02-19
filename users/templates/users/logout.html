@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Logout | HireProffo{% endblock %}
+{% block page_banner %}
+<section class="page-banner">
+    <h2>Logout</h2>
+    <p>Confirm if you want to end your current session.</p>
+</section>
+{% endblock %}
+{% block content %}
+<form method="post" style="max-width: 420px;">
+    {% csrf_token %}
+    <button type="submit" class="btn">Confirm Logout</button>
+    <a href="/" class="btn alt">Cancel</a>
+</form>
+{% endblock %}
